@@ -1,0 +1,79 @@
+{
+  "app": {
+    "title": "ثراد تك"
+  },
+  "common": {
+    "available": "متوفر",
+    "missing": "غير متوفر",
+    "continue": "المتابعة",
+    "apply": "تطبيق"
+  },
+  "auth": {
+    "title": "المصادقة",
+    "tabs": {
+      "login": "تسجيل الدخول",
+      "register": "إنشاء حساب",
+      "otp": "رمز التحقق"
+    },
+    "actions": {
+      "logout": "تسجيل الخروج",
+      "login": "تسجيل الدخول",
+      "register": "إنشاء حساب",
+      "verifyOtp": "تأكيد الرمز"
+    },
+    "login": {
+      "sectionTitle": "سجّل الدخول إلى حسابك",
+      "sectionSubtitle": "رمز التحقق اختياري هنا ويمكن استخدامه إذا طلبه الخادم.",
+      "forgotPassword": "هل نسيت كلمة المرور؟",
+      "rememberMe": "تذكرني",
+      "noAccount": "ليس لديك حساب؟",
+      "createAccount": "إنشاء حساب جديد"
+    },
+    "language": {
+      "title": "اللغة",
+      "english": "English",
+      "arabic": "العربية"
+    },
+    "register": {
+      "sectionTitle": "إنشاء حساب جديد",
+      "sectionSubtitle": "مسار الصورة اختياري ويمكن أن يكون مسار ملف محلي على الجهاز.",
+      "imageLabel": "الصورة الشخصية",
+      "imageFormats": "الصيغ المسموحة: JPEG, PNG",
+      "imageMaxSize": "الحد الأقصى 5MB",
+      "alreadyHaveAccount": "لديك حساب؟",
+      "signIn": "سجل الدخول"
+    },
+    "otp": {
+      "sectionTitle": "تأكيد رمز التحقق",
+      "sectionSubtitle": "لاستكمال فتح حسابك ادخل رمز التحقق المرسل عبر البريد الإلكتروني",
+      "resendPrompt": "لم يصلك الرمز؟",
+      "resendAction": "إعادة إرسال",
+      "timer": "00:59 sec"
+    },
+    "fields": {
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "username": "اسم المستخدم",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "otpOptional": "رمز التحقق (اختياري)",
+      "otpCode": "رمز التحقق",
+      "imagePathOptional": "مسار الصورة (اختياري)"
+    },
+    "validation": {
+      "loginRequired": "البريد الإلكتروني وكلمة المرور مطلوبان لتسجيل الدخول.",
+      "registerRequired": "يجب ملء كل الحقول المطلوبة للتسجيل.",
+      "passwordMismatch": "تأكيد كلمة المرور غير مطابق.",
+      "otpRequired": "البريد الإلكتروني ورمز التحقق مطلوبان."
+    },
+    "status": {
+      "authenticated": "تم تسجيل الدخول",
+      "cachedSession": "تم العثور على جلسة محفوظة",
+      "notAuthenticated": "لم يتم تسجيل الدخول",
+      "noActiveUser": "لا يوجد مستخدم نشط تم تحميله بعد."
+    },
+    "summary": {
+      "cachedToken": "الرمز المحفوظ: {}",
+      "lastRegisteredEmail": "آخر بريد تم تسجيله: {}"
+    }
+  }
+}

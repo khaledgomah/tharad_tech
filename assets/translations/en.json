@@ -1,0 +1,79 @@
+{
+  "app": {
+    "title": "Tharad Tech"
+  },
+  "common": {
+    "available": "Available",
+    "missing": "Missing",
+    "continue": "Continue",
+    "apply": "Apply"
+  },
+  "auth": {
+    "title": "Auth",
+    "tabs": {
+      "login": "Login",
+      "register": "Register",
+      "otp": "OTP"
+    },
+    "actions": {
+      "logout": "Logout",
+      "login": "Login",
+      "register": "Register",
+      "verifyOtp": "Verify OTP"
+    },
+    "login": {
+      "sectionTitle": "Login to existing account",
+      "sectionSubtitle": "OTP is optional here and can be used if the backend asks for it.",
+      "forgotPassword": "Forgot password?",
+      "rememberMe": "Remember me",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create account"
+    },
+    "language": {
+      "title": "Language",
+      "english": "English",
+      "arabic": "العربية"
+    },
+    "register": {
+      "sectionTitle": "Create a new account",
+      "sectionSubtitle": "Image path is optional and can be a local file path on the device.",
+      "imageLabel": "Personal photo",
+      "imageFormats": "Allowed formats: JPEG, PNG",
+      "imageMaxSize": "Maximum size 5MB",
+      "alreadyHaveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "otp": {
+      "sectionTitle": "Verify OTP",
+      "sectionSubtitle": "To complete your account setup, enter the verification code sent by email",
+      "resendPrompt": "Didn't receive the code?",
+      "resendAction": "Resend",
+      "timer": "00:59 sec"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "username": "Username",
+      "confirmPassword": "Confirm password",
+      "otpOptional": "OTP (optional)",
+      "otpCode": "OTP code",
+      "imagePathOptional": "Image path (optional)"
+    },
+    "validation": {
+      "loginRequired": "Email and password are required to log in.",
+      "registerRequired": "All required registration fields must be filled.",
+      "passwordMismatch": "Password confirmation does not match.",
+      "otpRequired": "Email and OTP code are required."
+    },
+    "status": {
+      "authenticated": "Authenticated",
+      "cachedSession": "Cached session found",
+      "notAuthenticated": "Not authenticated",
+      "noActiveUser": "No active user loaded yet."
+    },
+    "summary": {
+      "cachedToken": "Cached token: {}",
+      "lastRegisteredEmail": "Last registered email: {}"
+    }
+  }
+}
