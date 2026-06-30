@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../core/constants/app_strings.dart';
 import '../core/di/service_locator.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
@@ -16,7 +15,7 @@ class TharadTechApp extends StatelessWidget {
     return BlocProvider<AuthCubit>(
       create: (_) => gitIt<AuthCubit>(),
       child: MaterialApp(
-        title: AppStrings.appTitle.tr(),
+        onGenerateTitle: (context) => "Tharad Tech",
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         locale: context.locale,
