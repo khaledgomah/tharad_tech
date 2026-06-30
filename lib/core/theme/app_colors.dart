@@ -11,6 +11,7 @@ class AppColors {
   static const Color scaffoldBackground = Color(0xFFFFFFFF);
   static const Color sheetsBackground = Color(0xFFF4F7F6);
   static const Color border = Color(0xFFF0E6DE);
+  static const Color activeBorder = Color(0xFFF0E6DE);
 
   static const Color textTitles = Color(0xFF1F0606);
   static const Color textDark = Color(0xFF0D1D1E);
