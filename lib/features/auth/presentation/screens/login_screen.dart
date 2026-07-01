@@ -1,18 +1,18 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tharad_tech/core/custom_widgets/app_primary_button.dart';
 import 'package:tharad_tech/core/custom_widgets/app_text_field.dart';
 import 'package:tharad_tech/core/theme/app_images.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_icons.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_loading_label.dart';
 import 'register_screen.dart';
+import '../../../home/presentation/screens/main_screen.dart';
+import '../../../../core/custom_widgets/language_switcher.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -46,45 +46,14 @@ class _LoginScreenState extends State<LoginScreen> {
       listener: _handleAuthState,
       builder: (BuildContext context, AuthState state) {
         final bool isLoading = state is AuthLoading;
-        final bool isArabic = context.locale.languageCode == 'ar';
-        final String languageLabel = isArabic
-            ? AppStrings.languageEnglish.tr()
-            : AppStrings.languageArabic.tr();
-
         return Scaffold(
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
               children: [
-                InkWell(
-                  onTap: () => _toggleLanguage(context),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        SvgPicture.asset(
-                          AppIcons.language,
-                          width: 22,
-                          height: 22,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.primary,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-
-                        Text(
-                          languageLabel,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                  ),
+                const Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: LanguageSwitcher(),
                 ),
                 const SizedBox(height: 100),
                 Center(
@@ -119,7 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   label: '',
                   obscureText: _isPasswordObscured,
                   suffixIcon: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 14,
+                      end: 4,
+                    ),
                     child: IconButton(
                       onPressed: () {
                         setState(() {
@@ -168,12 +140,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       onTap: () {},
                       child: Text(
                         AppStrings.forgotPassword.tr(),
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppColors.primary,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.primary,
-                          decorationThickness: 1,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: AppColors.primary,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.primary,
+                              decorationThickness: 1,
+                            ),
                       ),
                     ),
                   ],
@@ -204,11 +177,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               AppStrings.createAccount.tr(),
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(
-                                color: AppColors.primary,
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.primary,
-                                decorationThickness: 1,
-                              ),
+                                    color: AppColors.primary,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: AppColors.primary,
+                                    decorationThickness: 1,
+                                  ),
                             ),
                           ),
                         ),
@@ -219,29 +192,22 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-          floatingActionButton: state.hasCachedSession
-              ? FloatingActionButton.extended(
-                  onPressed: isLoading
-                      ? null
-                      : () => context.read<AuthCubit>().logout(),
-                  label: Text(AppStrings.logout.tr()),
-                  icon: SvgPicture.asset(
-                    AppIcons.logout,
-                    width: 18,
-                    height: 18,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.iconOnPrimary,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                )
-              : null,
         );
       },
     );
   }
 
   void _handleAuthState(BuildContext context, AuthState state) {
+    if (state is AuthAuthenticated || state is AuthSessionRestored) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const MainScreen(),
+        ),
+        (Route<dynamic> route) => false,
+      );
+      return;
+    }
+
     if (state.message != null && state.message!.isNotEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -287,96 +253,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _toggleLanguage(BuildContext context) async {
-    Locale selectedLocale = context.locale;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.transparent,
-      builder: (BuildContext sheetContext) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setSheetState) {
-            return SafeArea(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppStrings.languageTitle.tr(),
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              color: AppColors.textDark,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      const SizedBox(height: 18),
-                      _LanguageOptionTile(
-                        label: AppStrings.languageArabic.tr(),
-                        isSelected: selectedLocale.languageCode == 'ar',
-                        horizontalPadding: 20,
-                        indicatorGap: 12,
-                        onTap: () {
-                          setSheetState(() {
-                            selectedLocale = const Locale('ar');
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      _LanguageOptionTile(
-                        label: AppStrings.languageEnglish.tr(),
-                        isSelected: selectedLocale.languageCode == 'en',
-                        horizontalPadding: 20,
-                        indicatorGap: 12,
-                        onTap: () {
-                          setSheetState(() {
-                            selectedLocale = const Locale('en');
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primary, AppColors.primaryDark],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.transparent,
-                            shadowColor: AppColors.transparent,
-                            minimumSize: const Size.fromHeight(52),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onPressed: () async {
-                            Navigator.of(sheetContext).pop();
-                            await context.setLocale(selectedLocale);
-                          },
-                          child: Text(AppStrings.apply.tr()),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   bool _isLoadingOperation(AuthState state, String operation) {
     return state is AuthLoading && state.operation == operation;
   }
@@ -399,80 +275,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall,
-      ),
-    );
-  }
-}
-
-class _LanguageOptionTile extends StatelessWidget {
-  const _LanguageOptionTile({
-    required this.label,
-    required this.isSelected,
-    required this.horizontalPadding,
-    required this.indicatorGap,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final double horizontalPadding;
-  final double indicatorGap;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: horizontalPadding,
-          vertical: 16,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.textDark,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            SizedBox(width: indicatorGap),
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.textMuted,
-                  width: 2,
-                ),
-              ),
-              child: isSelected
-                  ? const Center(
-                      child: CircleAvatar(
-                        radius: 5,
-                        backgroundColor: AppColors.primary,
-                      ),
-                    )
-                  : null,
-            ),
-          ],
-        ),
-      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelSmall),
     );
   }
 }

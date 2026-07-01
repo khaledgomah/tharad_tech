@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_loading_label.dart';
+import '../../../home/presentation/screens/main_screen.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({this.initialEmail, super.key});
@@ -30,10 +31,10 @@ class _OtpScreenState extends State<OtpScreen> {
     super.initState();
     _emailController = TextEditingController(text: widget.initialEmail ?? '');
     _otpControllers = List<TextEditingController>.generate(
-      5,
+      4,
       (_) => TextEditingController(),
     );
-    _otpFocusNodes = List<FocusNode>.generate(5, (_) => FocusNode());
+    _otpFocusNodes = List<FocusNode>.generate(4, (_) => FocusNode());
   }
 
   @override
@@ -150,15 +151,15 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  void _handleAuthState(BuildContext context, AuthState state) {
+  void _handleAuthState(BuildContext ctx, AuthState state) {
     if (state.message != null && state.message!.isNotEmpty) {
-      ScaffoldMessenger.of(context)
+      ScaffoldMessenger.of(ctx)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(state.message!)));
     }
 
     if (state is AuthFailure && state.errorMessage.isNotEmpty) {
-      ScaffoldMessenger.of(context)
+      ScaffoldMessenger.of(ctx)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
@@ -169,7 +170,16 @@ class _OtpScreenState extends State<OtpScreen> {
     }
 
     if (state is AuthOtpVerified) {
-      Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+      Navigator.of(ctx).popUntil((Route<dynamic> route) => route.isFirst);
+    }
+
+    if (state is AuthAuthenticated || state is AuthSessionRestored) {
+      Navigator.of(ctx).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const MainScreen(),
+        ),
+        (Route<dynamic> route) => false,
+      );
     }
   }
 

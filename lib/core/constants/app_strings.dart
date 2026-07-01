@@ -57,4 +57,35 @@ class AppStrings {
   static const String available = 'common.available';
   static const String missing = 'common.missing';
   static const String lastRegisteredEmail = 'auth.summary.lastRegisteredEmail';
+
+  static const String profileTitle = 'profile.title';
+  static const String profileCurrentPassword = 'profile.current_password';
+  static const String profileNewPassword = 'profile.new_password';
+  static const String profileNewPasswordConfirm = 'profile.new_password_confirm';
+  static const String profileSave = 'profile.save';
+  static const String profileUpdateSuccess = 'profile.update_success';
+  static const String profileUpdateFailed = 'profile.update_failed';
+  static const String profileImageChange = 'profile.image_change';
+  static const String profileUsernameEmailRequired = 'profile.validation.username_email_required';
+  static const String profileCurrentPasswordRequired = 'profile.validation.current_password_required';
+  static const String profileImagePickerError = 'profile.validation.image_picker_error';
+
+  static const String homeWelcome = 'home.welcome';
+  static const String homeBannerTitle = 'home.banner_title';
+  static const String homeAboutTitle = 'home.about_title';
+  static const String homeAboutText1 = 'home.about_text_1';
+  static const String homeAboutText2 = 'home.about_text_2';
+  static const String homeAboutText3 = 'home.about_text_3';
+  static const String homeAboutText4 = 'home.about_text_4';
+  static const String homeAboutBullet1 = 'home.about_bullet_1';
+  static const String homeAboutBullet2 = 'home.about_bullet_2';
+  static const String homeAboutBullet3 = 'home.about_bullet_3';
+  static const String homeAboutBullet4 = 'home.about_bullet_4';
+  static const String homeAboutSummary = 'home.about_summary';
+  static const String homeNatureTitle = 'home.nature_title';
+  static const String homeNatureBullet1 = 'home.nature_bullet_1';
+  static const String homeNatureBullet2 = 'home.nature_bullet_2';
+  static const String homeNatureBullet3 = 'home.nature_bullet_3';
+  static const String homeNatureBullet4 = 'home.nature_bullet_4';
+  static const String homeNatureBullet5 = 'home.nature_bullet_5';
 }

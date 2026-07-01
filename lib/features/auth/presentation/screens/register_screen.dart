@@ -1,18 +1,14 @@
-import 'dart:io';
-import 'dart:math' as math;
-import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart'
     show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tharad_tech/core/custom_widgets/app_primary_button.dart';
 import 'package:tharad_tech/core/custom_widgets/app_text_field.dart';
+import 'package:tharad_tech/core/custom_widgets/image_upload_box.dart';
 import 'package:tharad_tech/core/theme/app_images.dart';
-import 'package:tharad_tech/core/theme/app_icons.dart';
+import '../../../home/presentation/screens/main_screen.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -75,11 +71,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                _RegisterFieldLabel(label: AppStrings.registerImageLabel.tr()),
-                const SizedBox(height: 6),
-                _UploadPlaceholder(
-                  imagePathController: _imagePathController,
+                ImageUploadBox(
+                  label: AppStrings.registerImageLabel.tr(),
                   onTap: _pickImage,
+                  pickedImagePath: _imagePathController.text.trim().isEmpty
+                      ? null
+                      : _imagePathController.text.trim(),
                 ),
                 const SizedBox(height: 12),
                 _RegisterFieldLabel(label: AppStrings.usernameLabel.tr()),
@@ -183,9 +180,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
                         AppStrings.signIn.tr(),
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppColors.primaryDark,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: AppColors.primaryDark),
                       ),
                     ),
                   ],
@@ -198,15 +194,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  void _handleAuthState(BuildContext context, AuthState state) {
+  void _handleAuthState(BuildContext ctx, AuthState state) {
     if (state.message != null && state.message!.isNotEmpty) {
-      ScaffoldMessenger.of(context)
+      ScaffoldMessenger.of(ctx)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(state.message!)));
     }
 
     if (state is AuthFailure && state.errorMessage.isNotEmpty) {
-      ScaffoldMessenger.of(context)
+      ScaffoldMessenger.of(ctx)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
@@ -224,6 +220,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: OtpScreen(initialEmail: state.registrationResult?.email),
           ),
         ),
+      );
+    }
+
+    if (state is AuthAuthenticated || state is AuthSessionRestored) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const MainScreen(),
+        ),
+        (Route<dynamic> route) => false,
       );
     }
   }
@@ -312,148 +317,5 @@ class _RegisterFieldLabel extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Text(label, style: Theme.of(context).textTheme.labelSmall),
     );
-  }
-}
-
-class _UploadPlaceholder extends StatelessWidget {
-  const _UploadPlaceholder({
-    required this.imagePathController,
-    required this.onTap,
-  });
-
-  final TextEditingController imagePathController;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool hasPath = imagePathController.text.trim().isNotEmpty;
-    final String imagePath = imagePathController.text.trim();
-    final String fileName = hasPath
-        ? File(imagePath).uri.pathSegments.last
-        : '';
-
-    return GestureDetector(
-      onTap: onTap,
-      child: CustomPaint(
-        foregroundPainter: const _DashedRoundedRectPainter(
-          strokeWidth: 1.6,
-          dashWidth: 8,
-          dashGap: 8,
-          color: AppColors.primary,
-          radius: 8,
-        ),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: hasPath
-                      ? AppColors.primary.withValues(alpha: 0.12)
-                      : AppColors.sheetsBackground,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: hasPath
-                      ? const Icon(
-                          Icons.check_rounded,
-                          color: AppColors.primaryDark,
-                          size: 28,
-                        )
-                      : SvgPicture.asset(
-                          AppIcons.upload,
-                          width: 28,
-                          height: 28,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.primary,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                hasPath ? fileName : AppStrings.registerImageFormats.tr(),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: hasPath ? AppColors.textDark : AppColors.textMuted,
-                  fontWeight: hasPath ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                hasPath
-                    ? 'Tap to choose a different image'
-                    : AppStrings.registerImageMaxSize.tr(),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: hasPath ? AppColors.primaryDark : AppColors.textMuted,
-                  fontWeight: hasPath ? FontWeight.w500 : FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedRoundedRectPainter extends CustomPainter {
-  const _DashedRoundedRectPainter({
-    required this.color,
-    required this.radius,
-    required this.strokeWidth,
-    required this.dashWidth,
-    required this.dashGap,
-  });
-
-  final Color color;
-  final double radius;
-  final double strokeWidth;
-  final double dashWidth;
-  final double dashGap;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final RRect rRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        strokeWidth / 2,
-        strokeWidth / 2,
-        size.width - strokeWidth,
-        size.height - strokeWidth,
-      ),
-      Radius.circular(radius - (strokeWidth / 2)),
-    );
-    final Path path = Path()..addRRect(rRect);
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-
-    for (final PathMetric metric in path.computeMetrics()) {
-      double distance = 0;
-      while (distance < metric.length) {
-        final double next = math.min(distance + dashWidth, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance += dashWidth + dashGap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRoundedRectPainter oldDelegate) {
-    return oldDelegate.color != color ||
-        oldDelegate.radius != radius ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.dashWidth != dashWidth ||
-        oldDelegate.dashGap != dashGap;
   }
 }

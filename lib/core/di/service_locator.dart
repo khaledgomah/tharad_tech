@@ -11,6 +11,9 @@ import '../../features/auth/domain/usecases/logout_use_case.dart';
 import '../../features/auth/domain/usecases/register_use_case.dart';
 import '../../features/auth/domain/usecases/verify_otp_use_case.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/profile/data/datasources/profile_remote_data_source.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../constants/app_constants.dart';
 import '../network/api_client.dart';
 import '../storage/secure_storage_service.dart';
@@ -42,6 +45,16 @@ Future<void> initDependencies() async {
     () => AuthRepositoryImpl(
       remoteDataSource: gitIt<AuthRemoteDataSource>(),
       localDataSource: gitIt<AuthLocalDataSource>(),
+    ),
+  );
+
+  gitIt.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSourceImpl(gitIt<ApiClient>()),
+  );
+  gitIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(
+      gitIt<ProfileRemoteDataSource>(),
+      gitIt<AuthLocalDataSource>(),
     ),
   );
 

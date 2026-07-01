@@ -16,12 +16,33 @@ class AppTheme {
           height: 1,
           color: AppColors.textDark,
         ),
+        titleLarge: TextStyle(
+          fontFamily: 'Tajawal',
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          height: 1,
+          color: AppColors.textDark,
+        ),
         titleMedium: TextStyle(
           fontFamily: 'Tajawal',
           fontSize: 16,
           fontWeight: FontWeight.w400,
           height: 1,
           color: AppColors.textDark,
+        ),
+        titleSmall: TextStyle(
+          fontFamily: 'Tajawal',
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          height: 1,
+          color: AppColors.textDark,
+        ),
+        bodyMedium: TextStyle(
+          fontFamily: 'Tajawal',
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          height: 1,
+          color: AppColors.textSecondary,
         ),
         bodySmall: TextStyle(
           fontFamily: 'Tajawal',

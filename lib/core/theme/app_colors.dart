@@ -25,4 +25,6 @@ class AppColors {
   static const Color iconOnPrimary = Color(0xFFFFFFFF);
 
   static const Color softOverlay = Color(0x33E9EEEE);
+
+  static const Color yellow = Color(0xFFE5D599);
 }

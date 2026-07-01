@@ -75,5 +75,46 @@
       "cachedToken": "Cached token: {}",
       "lastRegisteredEmail": "Last registered email: {}"
     }
+  },
+  "home": {
+    "welcome": "Welcome {} !",
+    "welcome_fallback": "Welcome Tharad Tech !",
+    "banner_title": "Flutter training to build real mobile apps",
+    "about_title": "About the training",
+    "about_text_1": "This Flutter training is not a traditional educational course,\nit is a practical program designed to prepare the trainee to work on real company projects.",
+    "about_text_2": "During the training, the trainee will be part of the team, dealing with real code, real requirements, and daily problems solved in existing projects.",
+    "about_text_3": "It's not just demo apps or learning examples.",
+    "about_text_4": "The training depends on the trainee:",
+    "about_bullet_1": "Understanding the workflow inside the company",
+    "about_bullet_2": "Adhering to professional code standards",
+    "about_bullet_3": "Dealing with Git and version control",
+    "about_bullet_4": "Working within a team and receiving continuous feedback",
+    "about_summary": "The main goal of the training is to transform the trainee from a learner level into a Flutter developer capable of entering any project and working on it with confidence.",
+    "nature_title": "Nature of work during training",
+    "nature_bullet_1": "Participating in building real mobile apps",
+    "nature_bullet_2": "Implementing requested features in existing projects",
+    "nature_bullet_3": "Dealing with real APIs and Backends",
+    "nature_bullet_4": "Fixing bugs and optimizing performance",
+    "nature_bullet_5": "Adhering to a clear architecture and clean code",
+    "tabs": {
+      "home": "Home",
+      "profile": "My Account"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "edit_profile": "Edit Profile",
+    "update_success": "Profile updated successfully",
+    "update_failed": "Failed to update profile",
+    "current_password": "Current Password",
+    "new_password": "New Password",
+    "new_password_confirm": "Confirm New Password",
+    "save": "Save Changes",
+    "image_change": "Tap to choose a different image",
+    "validation": {
+      "username_email_required": "Username and Email are required.",
+      "current_password_required": "Current password is required to save changes.",
+      "image_picker_error": "Image picker is not available or permission denied."
+    }
   }
 }
