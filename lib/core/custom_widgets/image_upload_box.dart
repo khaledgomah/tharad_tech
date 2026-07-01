@@ -40,11 +40,10 @@ class ImageUploadBox extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          // Header with label and circular camera edit button
+        children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
+            children: [
               Text(label, style: Theme.of(context).textTheme.labelSmall),
               GestureDetector(
                 onTap: onTap,
@@ -92,7 +91,7 @@ class ImageUploadBox extends StatelessWidget {
                             return Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
+                                children: [
                                   const Icon(
                                     Icons.broken_image_outlined,
                                     color: AppColors.textMuted,
@@ -123,7 +122,7 @@ class ImageUploadBox extends StatelessWidget {
     // When there is no image, show dashed upload box
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
+      children: [
         Text(label, style: Theme.of(context).textTheme.labelSmall),
         const SizedBox(height: 6),
         GestureDetector(
@@ -148,7 +147,7 @@ class ImageUploadBox extends StatelessWidget {
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
+                children: [
                   const Icon(
                     Icons.camera_alt_outlined,
                     color: AppColors.primary,

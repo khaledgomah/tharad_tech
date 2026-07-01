@@ -31,12 +31,10 @@ class LanguageSwitcher extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
+                    children: [
                       Text(
                         AppStrings.languageTitle.tr(),
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
+                        style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               color: AppColors.textDark,
                               fontWeight: FontWeight.w800,
@@ -115,14 +113,11 @@ class LanguageSwitcher extends StatelessWidget {
       onTap: () => _toggleLanguage(context),
       borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.end,
-          children: <Widget>[
+          children: [
             SvgPicture.asset(
               AppIcons.language,
               width: 22,
@@ -133,10 +128,7 @@ class LanguageSwitcher extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
-              languageLabel,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(languageLabel, style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
       ),
@@ -180,15 +172,15 @@ class _LanguageOptionTile extends StatelessWidget {
               : AppColors.white,
         ),
         child: Row(
-          children: <Widget>[
+          children: [
             Expanded(
               child: Text(
                 label,
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.textDark,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  color: AppColors.textDark,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             SizedBox(width: indicatorGap),

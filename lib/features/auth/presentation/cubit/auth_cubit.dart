@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/api_exception.dart';
@@ -109,7 +110,6 @@ class AuthCubit extends Cubit<AuthState> {
           registrationResult: result,
           session: state.session,
           cachedToken: state.cachedToken,
-          message: 'Registration completed. Verify OTP to continue.',
         ),
       );
     } catch (error) {

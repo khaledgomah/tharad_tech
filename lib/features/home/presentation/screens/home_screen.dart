@@ -38,7 +38,7 @@ class HomeScreen extends StatelessWidget {
             context,
           ).textTheme.headlineMedium?.copyWith(color: AppColors.white),
         ),
-        actions: <Widget>[
+        actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Container(
@@ -80,7 +80,7 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+              children: [
                 const SizedBox(height: 10),
                 Container(
                   width: double.infinity,
@@ -182,7 +182,7 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
+        children: [
           Text(
             '• ',
             style: Theme.of(
@@ -202,7 +202,7 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
+        children: [
           Container(
             width: 12,
             height: 12,

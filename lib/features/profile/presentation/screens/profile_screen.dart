@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +42,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isPasswordObscured = true;
   bool _isNewPasswordObscured = true;
   bool _isConfirmPasswordObscured = true;
+  String? _successMessage;
+  Timer? _successMessageTimer;
+  String? _errorMessage;
+  Timer? _errorMessageTimer;
 
   @override
   void initState() {
@@ -55,30 +60,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _currentPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
+    _successMessageTimer?.cancel();
+    _errorMessageTimer?.cancel();
     super.dispose();
   }
 
   Future<void> _loadProfile() async {
     try {
       final UserProfile profile = await _profileRepository.getProfile();
-      setState(() {
-        _profile = profile;
-        _usernameController.text = profile.username;
-        _emailController.text = profile.email;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _profile = profile;
+          _usernameController.text = profile.username;
+          _emailController.text = profile.email;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoading = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.error,
-            content: Text(e.toString()),
-          ),
-        );
       }
+      _showError(e.toString());
     }
   }
 
@@ -87,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.gallery,
       );
+
       if (image != null) {
         setState(() {
           _pickedImagePath = image.path;
@@ -99,16 +104,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(backgroundColor: AppColors.error, content: Text(message)),
-    );
+    _successMessageTimer?.cancel();
+    _successMessage = null;
+    _errorMessageTimer?.cancel();
+    setState(() {
+      _errorMessage = message;
+    });
+    _errorMessageTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _errorMessage = null;
+        });
+      }
+    });
   }
 
   void _showSuccess(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(backgroundColor: AppColors.success, content: Text(message)),
-    );
+    _errorMessageTimer?.cancel();
+    _errorMessage = null;
+    _successMessageTimer?.cancel();
+    setState(() {
+      _successMessage = message;
+    });
+    _successMessageTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _successMessage = null;
+        });
+      }
+    });
   }
 
   Future<void> _saveChanges() async {
@@ -142,11 +167,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         username: username,
         email: email,
         password: currentPassword,
-        imagePath: _pickedImagePath,
         newPassword: newPassword.isEmpty ? null : newPassword,
-        newPasswordConfirmation: confirmPassword.isEmpty
-            ? null
-            : confirmPassword,
+        imagePath: _pickedImagePath,
       );
 
       setState(() {
@@ -197,7 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             context,
           ).textTheme.headlineMedium?.copyWith(color: AppColors.white),
         ),
-        actions: <Widget>[
+        actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Container(
@@ -234,135 +256,192 @@ class _ProfileScreenState extends State<ProfileScreen> {
             topLeft: Radius.circular(28),
             topRight: Radius.circular(28),
           ),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: <Widget>[
-                const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: LanguageSwitcher(),
-                ),
-                const SizedBox(height: 16),
-
-                _ProfileFieldLabel(label: AppStrings.usernameLabel.tr()),
-                const SizedBox(height: 6),
-                AppTextField(
-                  controller: _usernameController,
-                  label: '',
-                  keyboardType: TextInputType.name,
-                ),
-                const SizedBox(height: 12),
-
-                _ProfileFieldLabel(label: AppStrings.emailLabel.tr()),
-                const SizedBox(height: 6),
-                AppTextField(
-                  controller: _emailController,
-                  label: '',
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 12),
-
-                ImageUploadBox(
-                  label: AppStrings.registerImageLabel.tr(),
-                  onTap: _pickImage,
-                  pickedImagePath: _pickedImagePath,
-                  networkImageUrl: _profile?.image,
-                ),
-                const SizedBox(height: 12),
-
-                _ProfileFieldLabel(
-                  label: AppStrings.profileCurrentPassword.tr(),
-                ),
-                const SizedBox(height: 6),
-                AppTextField(
-                  controller: _currentPasswordController,
-                  label: '',
-                  obscureText: _isPasswordObscured,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _isPasswordObscured = !_isPasswordObscured;
-                      });
-                    },
-                    icon: Icon(
-                      _isPasswordObscured
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: AppColors.textMuted,
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LanguageSwitcher(),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
+                    const SizedBox(height: 16),
 
-                _ProfileFieldLabel(label: AppStrings.profileNewPassword.tr()),
-                const SizedBox(height: 6),
-                AppTextField(
-                  controller: _newPasswordController,
-                  label: '',
-                  obscureText: _isNewPasswordObscured,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _isNewPasswordObscured = !_isNewPasswordObscured;
-                      });
-                    },
-                    icon: Icon(
-                      _isNewPasswordObscured
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: AppColors.textMuted,
+                    _ProfileFieldLabel(label: AppStrings.usernameLabel.tr()),
+                    const SizedBox(height: 6),
+                    AppTextField(
+                      controller: _usernameController,
+                      label: '',
+                      keyboardType: TextInputType.name,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                _ProfileFieldLabel(
-                  label: AppStrings.profileNewPasswordConfirm.tr(),
-                ),
-                const SizedBox(height: 6),
-                AppTextField(
-                  controller: _confirmPasswordController,
-                  label: '',
-                  obscureText: _isConfirmPasswordObscured,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _isConfirmPasswordObscured =
-                            !_isConfirmPasswordObscured;
-                      });
-                    },
-                    icon: Icon(
-                      _isConfirmPasswordObscured
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: AppColors.textMuted,
+                    _ProfileFieldLabel(label: AppStrings.emailLabel.tr()),
+                    const SizedBox(height: 6),
+                    AppTextField(
+                      controller: _emailController,
+                      label: '',
+                      keyboardType: TextInputType.emailAddress,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 32),
+                    const SizedBox(height: 12),
 
-                AppPrimaryButton(
-                  onPressed: _isSaving ? null : _saveChanges,
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            color: AppColors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          AppStrings.profileSave.tr(),
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: AppColors.white),
+                    ImageUploadBox(
+                      label: AppStrings.registerImageLabel.tr(),
+                      onTap: _pickImage,
+                      pickedImagePath: _pickedImagePath,
+                      networkImageUrl: _profile?.image,
+                    ),
+                    const SizedBox(height: 12),
+
+                    _ProfileFieldLabel(
+                      label: AppStrings.profileCurrentPassword.tr(),
+                    ),
+                    const SizedBox(height: 6),
+                    AppTextField(
+                      controller: _currentPasswordController,
+                      label: '',
+                      obscureText: _isPasswordObscured,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isPasswordObscured = !_isPasswordObscured;
+                          });
+                        },
+                        icon: Icon(
+                          _isPasswordObscured
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppColors.textMuted,
                         ),
-                ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
-                const SizedBox(height: 24),
-              ],
-            ),
+                    _ProfileFieldLabel(
+                      label: AppStrings.profileNewPassword.tr(),
+                    ),
+                    const SizedBox(height: 6),
+                    AppTextField(
+                      controller: _newPasswordController,
+                      label: '',
+                      obscureText: _isNewPasswordObscured,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isNewPasswordObscured = !_isNewPasswordObscured;
+                          });
+                        },
+                        icon: Icon(
+                          _isNewPasswordObscured
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    _ProfileFieldLabel(
+                      label: AppStrings.profileNewPasswordConfirm.tr(),
+                    ),
+                    const SizedBox(height: 6),
+                    AppTextField(
+                      controller: _confirmPasswordController,
+                      label: '',
+                      obscureText: _isConfirmPasswordObscured,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isConfirmPasswordObscured =
+                                !_isConfirmPasswordObscured;
+                          });
+                        },
+                        icon: Icon(
+                          _isConfirmPasswordObscured
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    AppPrimaryButton(
+                      onPressed: _isSaving ? null : _saveChanges,
+                      child: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: AppColors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              AppStrings.profileSave.tr(),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: AppColors.white),
+                            ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+              if (_successMessage != null)
+                Positioned(
+                  top: 16,
+                  left: 24,
+                  right: 24,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0,
+                        vertical: 12.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        borderRadius: BorderRadius.circular(24.0),
+                      ),
+                      child: Text(
+                        _successMessage!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (_errorMessage != null)
+                Positioned(
+                  top: 16,
+                  left: 24,
+                  right: 24,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0,
+                        vertical: 12.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(24.0),
+                      ),
+                      child: Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

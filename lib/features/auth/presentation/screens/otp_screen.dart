@@ -79,10 +79,8 @@ class _OtpScreenState extends State<OtpScreen> {
                 Text(
                   AppStrings.otpSectionSubtitle.tr(),
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 34),
@@ -91,12 +89,27 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(
-                      _otpControllers.length,
-                      (int index) => _OtpDigitBox(
-                        controller: _otpControllers[index],
-                        focusNode: _otpFocusNodes[index],
-                        onChanged: (String value) =>
-                            _handleOtpChanged(value, index),
+                      4,
+                      (index) => SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: TextField(
+                          controller: _otpControllers[index],
+                          focusNode: _otpFocusNodes[index],
+                          onChanged: (String val) =>
+                              _handleOtpChanged(val, index),
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(1),
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: const InputDecoration(
+                            counterText: '',
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -113,23 +126,18 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                     const SizedBox(width: 4),
                     InkWell(
-                      onTap: isLoading
-                          ? null
-                          : () => context.read<AuthCubit>().resendOtp(),
+                      onTap: !isLoading
+                          ? () => context.read<AuthCubit>().resendOtp()
+                          : null,
                       child: Text(
                         AppStrings.otpResendAction.tr(),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      AppStrings.otpTimer.tr(),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(
+                              color: !isLoading
+                                  ? AppColors.primary
+                                  : AppColors.textMuted,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ),
                   ],
@@ -151,56 +159,25 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  void _handleAuthState(BuildContext ctx, AuthState state) {
-    if (state.message != null && state.message!.isNotEmpty) {
-      ScaffoldMessenger.of(ctx)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(state.message!)));
-    }
-
-    if (state is AuthFailure && state.errorMessage.isNotEmpty) {
-      ScaffoldMessenger.of(ctx)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.error,
-            content: Text(state.errorMessage),
-          ),
-        );
-    }
-
-    if (state is AuthOtpVerified) {
-      Navigator.of(ctx).popUntil((Route<dynamic> route) => route.isFirst);
-    }
-
-    if (state is AuthAuthenticated || state is AuthSessionRestored) {
-      Navigator.of(ctx).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) => const MainScreen(),
-        ),
-        (Route<dynamic> route) => false,
-      );
-    }
-  }
-
   void _handleOtpChanged(String value, int index) {
-    if (value.isNotEmpty && index < _otpFocusNodes.length - 1) {
-      _otpFocusNodes[index + 1].requestFocus();
-      return;
-    }
-
-    if (value.isEmpty && index > 0) {
-      _otpFocusNodes[index - 1].requestFocus();
+    if (value.isNotEmpty) {
+      if (index < 3) {
+        _otpFocusNodes[index + 1].requestFocus();
+      } else {
+        _otpFocusNodes[index].unfocus();
+      }
+    } else {
+      if (index > 0) {
+        _otpFocusNodes[index - 1].requestFocus();
+      }
     }
   }
 
   void _submitOtp(BuildContext context) {
-    final String email = _emailController.text.trim();
     final String otp = _otpControllers
-        .map((TextEditingController controller) => controller.text.trim())
+        .map((controller) => controller.text)
         .join();
-
-    if (email.isEmpty || otp.length != _otpControllers.length) {
+    if (otp.length < 4) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -212,54 +189,38 @@ class _OtpScreenState extends State<OtpScreen> {
       return;
     }
 
-    context.read<AuthCubit>().verifyOtp(email: email, otp: otp);
+    context.read<AuthCubit>().verifyOtp(email: _emailController.text, otp: otp);
   }
-}
 
-class _OtpDigitBox extends StatelessWidget {
-  const _OtpDigitBox({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-  });
+  void _handleAuthState(BuildContext context, AuthState state) {
+    if (state.message != null && state.message!.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(state.message!)));
+    }
 
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final ValueChanged<String> onChanged;
+    if (state is AuthFailure && state.errorMessage.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.error,
+            content: Text(state.errorMessage),
+          ),
+        );
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 52,
-      height: 52,
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChanged,
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(1),
-        ],
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: AppColors.white,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-          ),
+    if (state is AuthOtpVerified) {
+      Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+    }
+
+    if (state is AuthAuthenticated || state is AuthSessionRestored) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const MainScreen(),
         ),
-      ),
-    );
+        (Route<dynamic> route) => false,
+      );
+    }
   }
 }

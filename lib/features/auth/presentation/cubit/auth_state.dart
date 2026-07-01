@@ -15,7 +15,6 @@ abstract class AuthState {
   final String? cachedToken;
 
   bool get hasCachedSession => cachedToken != null && cachedToken!.isNotEmpty;
-
   bool get isAuthenticated => this is AuthAuthenticated;
 }
 
@@ -36,11 +35,17 @@ class AuthLoading extends AuthState {
 }
 
 class AuthUnauthenticated extends AuthState {
-  const AuthUnauthenticated({super.message, super.registrationResult});
+  const AuthUnauthenticated({
+    super.message,
+    super.registrationResult,
+  });
 }
 
 class AuthSessionRestored extends AuthState {
-  const AuthSessionRestored({required super.cachedToken, super.message});
+  const AuthSessionRestored({
+    required super.cachedToken,
+    super.message,
+  });
 }
 
 class AuthAuthenticated extends AuthState {
@@ -71,7 +76,9 @@ class AuthOtpVerified extends AuthState {
 }
 
 class AuthLoggedOut extends AuthState {
-  const AuthLoggedOut({super.message});
+  const AuthLoggedOut({
+    super.message,
+  });
 }
 
 class AuthFailure extends AuthState {
